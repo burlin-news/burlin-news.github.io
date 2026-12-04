@@ -67,34 +67,30 @@ footer{background:#0b2b1d;color:#c3dfcd;padding:30px 0;margin-top:42px}footer .w
 <noscript><div class="notice">Для работы сайта включите JavaScript в браузере.</div></noscript>
 </main>
 <footer><div class="wrap"><div><strong>BURLIN NEWS</strong><br><span>Новости рядом. События, которые важны.</span></div><div>© <span id="year"></span> Burlin LCG</div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 "use strict";
+const SUPABASE_URL="https://doqdaizpdonkkceglesi.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_m3PtwNBU4km6cyLw-1OMEg_lPlWq-ZA";
 const ADMIN_EMAIL="abylajbajniazov31@gmail.com";
-const ADMIN_SALT="m6I3t08JZPFUzH84XqlgSg==";
-const ADMIN_HASH="Pz9O6saFMpy4UVl3q+5uuSWL56FiFM7palC9Qabp/TA=";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const CATEGORIES=["Новости","Посёлок","Образование","Спорт","Культура","Объявления"];
 const ICONS={"Новости":"📰","Посёлок":"🏘️","Образование":"🎓","Спорт":"⚽","Культура":"🎭","Объявления":"📢"};
 const $=s=>document.querySelector(s);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=t=>new Date(t).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
-let data={posts:[]};
-try{data=JSON.parse(localStorage.getItem("burlin_news_v2"))||data}catch(e){}
-if(!Array.isArray(data.posts))data.posts=[];
-if(!data.migrated){
- try{
-  const old=JSON.parse(localStorage.getItem("bn")||"null");
-  const demos=["Добро пожаловать в BURLIN NEWS","Как добавить свою первую новость","Жизнь поселка: что нового","Спортивные новости","Школа и образование","Культура и праздники","Объявления жителей"];
-  if(old&&Array.isArray(old.posts)){
-   old.posts.filter(p=>p.status==="published"&&!demos.includes(p.title)).forEach(p=>data.posts.push(p));
-  }
- }catch(e){}
- data.migrated=true;save();
+let data={posts:[]},session=null,lastLoad=0;
+const mapPost=r=>({id:r.id,title:r.title,sum:r.summary||"",cat:r.category||"Новости",body:r.body||"",img:r.image_url||null,date:Number(r.published_at)||Date.now(),views:r.views||0,status:r.status});
+async function loadPosts(){
+ const {data:rows,error}=await sb.from("posts").select("*").order("published_at",{ascending:false});
+ if(error)throw error;
+ data.posts=(rows||[]).map(mapPost);lastLoad=Date.now();
 }
-function save(){try{localStorage.setItem("burlin_news_v2",JSON.stringify(data))}catch(e){alert("Не удалось сохранить. Возможно, фотографии слишком большие.")}}
 const published=()=>data.posts.filter(p=>p.status==="published").sort((a,b)=>b.date-a.date);
-const isAdmin=()=>sessionStorage.getItem("burlin_admin")==="yes";
+const isAdmin=()=>!!(session&&session.user&&(session.user.email||"").toLowerCase()===ADMIN_EMAIL);
+const showError=err=>{$("#app").innerHTML=`<div class="notice">Не удалось загрузить новости: ${safe(err&&err.message||err)}</div>`};
 const categoryTag=c=>`<span class="tag">${safe(ICONS[c]||"📰")} ${safe(c||"Новости")}</span>`;
-function imageStyle(p){return p.img?`style="background-image:url('${p.img}')"`:""}
+function imageStyle(p){return p.img?`style="background-image:url('${safe(p.img)}')"`:""}
 function card(p){return `<article class="news-card" data-open="${p.id}"><div class="news-image" ${imageStyle(p)}>${p.img?"":safe(ICONS[p.cat]||"📰")}</div><div class="news-content">${categoryTag(p.cat)}<h3>${safe(p.title)}</h3><p>${safe(p.sum||"")}</p><div class="meta">${fmt(p.date)} · ${p.views||0} просмотров</div></div></article>`}
 function heroCard(p,cls=""){return `<article class="${cls}" data-open="${p.id}"><div class="cover" ${imageStyle(p)}>${p.img?"":safe(ICONS[p.cat]||"📰")}</div><div class="feature-text">${categoryTag(p.cat)}<h${cls==="feature-main"?"2":"3"}>${safe(p.title)}</h${cls==="feature-main"?"2":"3"}><div class="meta">${fmt(p.date)} · ${p.views||0} просмотров</div></div></article>`}
 function renderHome(list=published(),heading="Последние новости"){
@@ -111,14 +107,26 @@ function renderHome(list=published(),heading="Последние новости"
 }
 function renderArticle(id){const p=data.posts.find(x=>String(x.id)===String(id)&&x.status==="published");if(!p){$("#app").innerHTML='<div class="empty"><strong>Новость не найдена</strong><a href="#/">Вернуться на главную</a></div>';return}
  document.title=p.title+" — BURLIN NEWS";const md=document.querySelector('meta[name="description"]');if(md)md.content=(p.sum||p.body||"").slice(0,160);
- const key="view_"+p.id;if(!sessionStorage.getItem(key)){p.views=(p.views||0)+1;sessionStorage.setItem(key,"1");save()}
- $("#app").innerHTML=`<div class="article-layout"><button class="btn secondary small back" onclick="history.back()">← Назад</button><article class="article">${categoryTag(p.cat)}<h1>${safe(p.title)}</h1><div class="meta">${fmt(p.date)} · ${p.views||0} просмотров</div>${p.img?`<img class="article-cover" src="${p.img}" alt="">`:""}<p class="lead">${safe(p.sum||"")}</p><div class="article-body">${safe(p.body||"")}</div><div class="back"><button class="btn secondary small" id="shareBtn">↗ Поделиться новостью</button></div></article></div>`;
+ const key="view_"+p.id;if(!sessionStorage.getItem(key)){p.views=(p.views||0)+1;sessionStorage.setItem(key,"1");sb.rpc("increment_post_views",{post_id:p.id}).then(()=>{},()=>{})}
+ $("#app").innerHTML=`<div class="article-layout"><button class="btn secondary small back" onclick="history.back()">← Назад</button><article class="article">${categoryTag(p.cat)}<h1>${safe(p.title)}</h1><div class="meta">${fmt(p.date)} · ${p.views||0} просмотров</div>${p.img?`<img class="article-cover" src="${safe(p.img)}" alt="">`:""}<p class="lead">${safe(p.sum||"")}</p><div class="article-body">${safe(p.body||"")}</div><div class="back"><button class="btn secondary small" id="shareBtn">↗ Поделиться новостью</button></div></article></div>`;
  $("#shareBtn").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$("#shareBtn").textContent="✓ Ссылка скопирована"}catch(e){$("#shareBtn").textContent="Скопируйте ссылку из адресной строки"}};
 }
-async function derive(password){const enc=new TextEncoder(),salt=Uint8Array.from(atob(ADMIN_SALT),c=>c.charCodeAt(0));const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},key,256);return btoa(String.fromCharCode(...new Uint8Array(bits)))}
 function renderLogin(){ $("#app").innerHTML=`<section class="panel" style="max-width:440px;margin:38px auto"><div class="eyebrow">Только для владельца сайта</div><h1 style="margin:5px 0 16px">Вход в админ-панель</h1><form id="loginForm" class="form"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email администратора"><label>Пароль</label><input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"><button class="btn">Войти</button><p id="loginError" style="color:#c83232;margin:0"></p></form><div class="notice">Админ-панель предназначена для одного администратора. Не передавайте пароль другим людям.</div></section>`;
- $("#loginForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,em=f.email.value.trim().toLowerCase();try{if(em===ADMIN_EMAIL&&(await derive(f.password.value))===ADMIN_HASH){sessionStorage.setItem("burlin_admin","yes");location.hash="#/admin"}else $("#loginError").textContent="Неверный email или пароль"}catch(err){$("#loginError").textContent="В этом браузере не поддерживается безопасная проверка пароля."}};
+
+ $("#loginForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#loginError").textContent="";
+  const {data:res,error}=await sb.auth.signInWithPassword({email:f.email.value.trim().toLowerCase(),password:f.password.value});
+  btn.disabled=false;
+  if(error){$("#loginError").textContent="Неверный email или пароль";return}
+  session=res.session;
+  if(!isAdmin()){await sb.auth.signOut();session=null;$("#loginError").textContent="Этот аккаунт не является администратором";return}
+  location.hash="#/admin"};
 }
+async function uploadImage(file){
+  const blob=await resizeImage(file),path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg";
+  const {error}=await sb.storage.from("news-images").upload(path,blob,{contentType:"image/jpeg"});
+  if(error)throw error;
+  return sb.storage.from("news-images").getPublicUrl(path).data.publicUrl;
+ }
 function renderAdmin(){if(!isAdmin()){location.hash="#/login";return}
  const posts=[...data.posts].sort((a,b)=>b.date-a.date);
  $("#app").innerHTML=`<section class="hero"><div class="eyebrow">Управление публикациями</div><h1 class="hero-title">Админ-панель</h1><p class="hero-sub">Создавайте и редактируйте новости BURLIN NEWS.</p></section>
@@ -131,21 +139,43 @@ function renderAdmin(){if(!isAdmin()){location.hash="#/login";return}
  <div class="actions"><button class="btn" type="submit">Опубликовать новость</button><button class="btn secondary" type="reset">Очистить</button></div><p class="meta" id="formMessage"></p></form></div>
  <div class="panel"><h2 style="margin-top:0">Все публикации</h2><div class="admin-list">${posts.map(p=>`<div class="admin-item"><div><h3>${safe(p.title)}</h3><div class="meta">${safe(p.cat)} · ${fmt(p.date)} · ${p.status==="published"?"Опубликовано":"Черновик"}</div></div><div class="actions"><button class="btn secondary small" data-edit="${p.id}">Изменить</button><button class="btn danger small" data-delete="${p.id}">Удалить</button></div></div>`).join("")||'<div class="empty"><strong>Публикаций пока нет</strong>Добавьте первую новость выше.</div>'}</div></div>
  <div class="actions" style="margin:20px 0 35px"><button class="btn secondary" id="exportBtn">⬇ Скачать резервную копию</button><button class="btn secondary" id="logoutBtn">Выйти из панели</button></div>`;
- $("#postForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;let img=null;const file=f.image.files[0];if(file){if(file.size>8*1024*1024){$("#formMessage").textContent="Фото слишком большое. Выберите файл до 8 МБ.";return}img=await resizeImage(file)}
- const p={id:Date.now(),title:f.title.value.trim(),sum:f.sum.value.trim(),cat:f.cat.value,body:f.body.value.trim(),img,date:Date.now(),views:0,status:"published"};
- data.posts.unshift(p);save();renderAdmin();window.scrollTo(0,0)};
- document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{if(confirm("Удалить эту публикацию?")){data.posts=data.posts.filter(p=>String(p.id)!==b.dataset.delete);save();renderAdmin()}});
+ $("#postForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button[type=submit]'),msg=$("#formMessage");
+  const file=f.image.files[0];
+  if(file&&file.size>8*1024*1024){msg.textContent="Фото слишком большое. Выберите файл до 8 МБ.";return}
+  btn.disabled=true;msg.textContent="Публикуем...";
+  try{
+   const image_url=file?await uploadImage(file):null;
+   const {error}=await sb.from("posts").insert({title:f.title.value.trim(),summary:f.sum.value.trim(),category:f.cat.value,body:f.body.value.trim(),image_url,published_at:Date.now(),status:"published"});
+   if(error)throw error;
+   await loadPosts();renderAdmin();window.scrollTo(0,0);
+  }catch(err){msg.textContent="Ошибка: "+(err.message||err);btn.disabled=false}
+ };
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(!confirm("Удалить эту публикацию?"))return;
+  const p=data.posts.find(x=>String(x.id)===b.dataset.delete);
+  const {error}=await sb.from("posts").delete().eq("id",b.dataset.delete);
+  if(error){alert("Ошибка удаления: "+error.message);return}
+  if(p&&p.img){const i=p.img.indexOf("/news-images/");if(i>-1)sb.storage.from("news-images").remove([decodeURIComponent(p.img.slice(i+13))]).then(()=>{},()=>{})}
+  await loadPosts();renderAdmin()});
  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editPost(b.dataset.edit));
- $("#logoutBtn").onclick=()=>{sessionStorage.removeItem("burlin_admin");location.hash="#/"};
+ $("#logoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;location.hash="#/"};
  $("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="burlin-news-backup.json";a.click();URL.revokeObjectURL(a.href)};
 }
-function resizeImage(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>{const im=new Image();im.onerror=reject;im.onload=()=>{const scale=Math.min(1,1400/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext("2d").drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.78))};im.src=r.result};r.readAsDataURL(file)})}
+function resizeImage(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>{const im=new Image();im.onerror=reject;im.onload=()=>{const scale=Math.min(1,1400/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error("Не удалось обработать фото")),"image/jpeg",.82)};im.src=r.result};r.readAsDataURL(file)})}
 function editPost(id){const p=data.posts.find(x=>String(x.id)===String(id));if(!p)return;
  $("#app").innerHTML=`<section class="panel" style="max-width:850px;margin:28px auto"><h1>Редактирование новости</h1><form id="editForm" class="form"><label>Заголовок</label><input name="title" required value="${safe(p.title)}"><label>Краткое описание</label><input name="sum" value="${safe(p.sum||"")}"><div class="row"><div><label>Раздел</label><select name="cat">${CATEGORIES.map(c=>`<option ${p.cat===c?"selected":""}>${safe(c)}</option>`).join("")}</select></div><div><label>Новое фото (необязательно)</label><input type="file" name="image" accept="image/*"></div></div><label>Текст</label><textarea name="body" required>${safe(p.body)}</textarea><div class="actions"><button class="btn">Сохранить изменения</button><button class="btn secondary" type="button" id="cancelEdit">Отмена</button></div></form></section>`;
- $("#cancelEdit").onclick=renderAdmin;$("#editForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;p.title=f.title.value.trim();p.sum=f.sum.value.trim();p.cat=f.cat.value;p.body=f.body.value.trim();if(f.image.files[0])p.img=await resizeImage(f.image.files[0]);save();renderAdmin()};
+ $("#cancelEdit").onclick=renderAdmin;$("#editForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button:not([type=button])");btn.disabled=true;
+  try{
+   const upd={title:f.title.value.trim(),summary:f.sum.value.trim(),category:f.cat.value,body:f.body.value.trim()};
+   if(f.image.files[0])upd.image_url=await uploadImage(f.image.files[0]);
+   const {error}=await sb.from("posts").update(upd).eq("id",p.id);
+   if(error)throw error;
+   await loadPosts();renderAdmin();
+  }catch(err){alert("Ошибка: "+(err.message||err));btn.disabled=false}};
 }
 const BASE_TITLE=document.title,BASE_DESC=document.querySelector('meta[name="description"]').content;
-function render(){document.title=BASE_TITLE;document.querySelector('meta[name="description"]').content=BASE_DESC;const hash=decodeURIComponent(location.hash.slice(1)||"/");$("#today").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});$("#year").textContent=new Date().getFullYear();$("#menu").classList.remove("open");
+async function render(){
+ if(Date.now()-lastLoad>30000){try{await loadPosts()}catch(err){showError(err);return}}
+ document.title=BASE_TITLE;document.querySelector('meta[name="description"]').content=BASE_DESC;const hash=decodeURIComponent(location.hash.slice(1)||"/");$("#today").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});$("#year").textContent=new Date().getFullYear();$("#menu").classList.remove("open");
  if(hash==="/"||hash==="/news")renderHome(published(),hash==="/news"?"Все новости":"Последние новости");
  else if(hash.startsWith("/cat/")){const cat=hash.slice(5),found=published().filter(p=>p.cat===cat);renderHome(found,cat)}
  else if(hash.startsWith("/post/"))renderArticle(hash.slice(6));
@@ -159,6 +189,12 @@ $("#menuBtn").onclick=()=>$("#menu").classList.toggle("open");
 document.addEventListener("click",e=>{if(!e.target.closest("#menu")&&!e.target.closest("#menuBtn"))$("#menu").classList.remove("open")});
 $("#themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("burlin_dark",document.body.classList.contains("dark")?"1":"0")};
 if(localStorage.getItem("burlin_dark")==="1")document.body.classList.add("dark");
-addEventListener("hashchange",render);render();
+addEventListener("hashchange",render);
+(async()=>{
+ $("#app").innerHTML='<div class="empty"><strong>Загрузка новостей...</strong></div>';
+ try{const {data:{session:s}}=await sb.auth.getSession();session=s}catch(e){}
+ sb.auth.onAuthStateChange((_e,s)=>{session=s});
+ render();
+})();
 </script>
 </body></html>
