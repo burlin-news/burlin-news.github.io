@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://burlin-news.github.io/sitemap.xml
