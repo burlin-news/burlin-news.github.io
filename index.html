@@ -96,6 +96,7 @@ const SITE_URL="https://burlin-news.github.io";
 const SUPABASE_URL="https://doqdaizpdonkkceglesi.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_m3PtwNBU4km6cyLw-1OMEg_lPlWq-ZA";
 const ADMIN_EMAIL="abylajbajniazov31@gmail.com";
+const LOGIN_DOMAIN="@burlin-login.com";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const CATEGORIES=["Новости","Посёлок","Образование","Спорт","Культура","Объявления"];
 const $=s=>document.querySelector(s);
@@ -147,36 +148,41 @@ function renderLogin(){ $("#app").innerHTML=`<section class="panel" style="max-w
   location.hash="#/admin"};
 }
 let currentPostId=null;
+const shownLogin=()=>{const e=(session&&session.user&&session.user.email)||"";return e.endsWith(LOGIN_DOMAIN)?"Логин: "+e.slice(0,-LOGIN_DOMAIN.length):e};
 const userName=()=>session&&session.user?((session.user.user_metadata&&session.user.user_metadata.name)||"Читатель"):"";
 function updateUserBtn(){const b=$("#userBtn");if(!b)return;b.classList.toggle("on",!!session);b.title=session?("Аккаунт: "+userName()):"Войти или зарегистрироваться"}
 function authErr(m){m=String(m||"");
  if(/invalid login/i.test(m))return"Неверный email или пароль";
  if(/not confirmed/i.test(m))return"Сначала подтвердите почту: перейдите по ссылке из письма";
- if(/already/i.test(m))return"Эта почта уже зарегистрирована. Попробуйте войти";
+ if(/already/i.test(m))return"Этот логин занят. Придумайте другой или войдите";
+ if(/confirm_on/.test(m))return"Регистрация не завершена: в Supabase включено подтверждение почты. Сообщите администратору";
+ if(/email.*(invalid|valid)|invalid.*email/i.test(m))return"Этот логин не подходит. Попробуйте другой";
  if(/rate limit|too many|security purposes/i.test(m))return"Слишком много попыток. Подождите немного и попробуйте снова";
  if(/password/i.test(m))return"Пароль слишком простой. Придумайте пароль из 8 и более символов";
  return m||"Ошибка. Попробуйте ещё раз"}
 function renderAccount(mode="in"){
  const app=$("#app");
  if(session){
-  app.innerHTML=`<section class="panel" style="max-width:440px;margin:38px auto"><div class="eyebrow">Ваш аккаунт</div><h1 style="margin:5px 0 8px">${safe(userName())}</h1><p class="meta" style="margin:0 0 16px">${safe(session.user.email)}</p><div class="actions">${isAdmin()?'<a class="btn" href="#/admin">Админ-панель</a>':""}<button class="btn secondary" id="outBtn">Выйти</button></div></section>`;
+  app.innerHTML=`<section class="panel" style="max-width:440px;margin:38px auto"><div class="eyebrow">Ваш аккаунт</div><h1 style="margin:5px 0 8px">${safe(userName())}</h1><p class="meta" style="margin:0 0 16px">${safe(shownLogin())}</p><div class="actions">${isAdmin()?'<a class="btn" href="#/admin">Админ-панель</a>':""}<button class="btn secondary" id="outBtn">Выйти</button></div></section>`;
   $("#outBtn").onclick=async()=>{await sb.auth.signOut();session=null;updateUserBtn();location.hash="#/"};
   return}
  const up=mode==="up";
  app.innerHTML=`<section class="panel" style="max-width:440px;margin:38px auto"><div class="eyebrow">Для читателей</div><h1 style="margin:5px 0 4px">${up?"Регистрация":"Вход"}</h1>
  <div class="tabs"><button class="btn secondary small ${up?"":"active"}" id="tabIn" type="button">Вход</button><button class="btn secondary small ${up?"active":""}" id="tabUp" type="button">Регистрация</button></div>
- <form id="authForm" class="form">${up?'<label>Имя (будет видно под комментариями)</label><input name="name" required minlength="2" maxlength="30" autocomplete="nickname" placeholder="Например: Айгерим">':""}<label>Email</label><input name="email" type="email" required autocomplete="${up?"email":"username"}" placeholder="Ваша почта"><label>Пароль</label><input name="password" type="password" required ${up?'minlength="8"':""} autocomplete="${up?"new-password":"current-password"}" placeholder="${up?"Минимум 8 символов":"Ваш пароль"}"><button class="btn">${up?"Зарегистрироваться":"Войти"}</button><p class="msg-err" id="authErr"></p></form><div id="authOk"></div></section>`;
+ <form id="authForm" class="form">${up?'<label>Имя (будет видно под комментариями)</label><input name="name" required minlength="2" maxlength="30" autocomplete="nickname" placeholder="Например: Айгерим">':""}<label>Логин</label><input name="login" type="text" required ${up?'minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" title="3–20 символов: латинские буквы, цифры и _"':""} autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="${up?"Например: aigerim_07":"Ваш логин"}">${up?'<p class="meta" style="margin:0">Только латинские буквы, цифры и _. Почта не нужна. Запомните пароль: восстановить его нельзя.</p>':""}<label>Пароль</label><input name="password" type="password" required ${up?'minlength="8"':""} autocomplete="${up?"new-password":"current-password"}" placeholder="${up?"Минимум 8 символов":"Ваш пароль"}"><button class="btn">${up?"Зарегистрироваться":"Войти"}</button><p class="msg-err" id="authErr"></p></form><div id="authOk"></div></section>`;
  $("#tabIn").onclick=()=>renderAccount("in");$("#tabUp").onclick=()=>renderAccount("up");
  $("#authForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button:not([type=button])"),err=$("#authErr");err.textContent="";btn.disabled=true;
-  const email=f.email.value.trim().toLowerCase(),password=f.password.value;
+  const raw=f.login.value.trim().toLowerCase(),password=f.password.value;
+  if((up||!raw.includes("@"))&&!/^[a-z0-9_]{3,20}$/.test(raw)){err.textContent="Логин: 3–20 символов, только латинские буквы, цифры и _";btn.disabled=false;return}
+  const email=raw.includes("@")?raw:raw+LOGIN_DOMAIN;
   try{
    if(up){
     const name=f.name.value.trim().replace(/\s+/g," ");
-    const {data:r,error}=await sb.auth.signUp({email,password,options:{data:{name},emailRedirectTo:SITE_URL+"/"}});
+    const {data:r,error}=await sb.auth.signUp({email,password,options:{data:{name,login:raw}}});
     if(error)throw error;
     if(r.user&&r.user.identities&&r.user.identities.length===0)throw new Error("already registered");
     if(r.session){session=r.session;updateUserBtn();location.hash="#/";return}
-    f.classList.add("hidden");$("#authOk").innerHTML=`<div class="msg-ok">Почти готово! Мы отправили письмо на <b>${safe(email)}</b>. Откройте его и перейдите по ссылке, чтобы подтвердить почту. Если письма нет, проверьте папку «Спам».</div>`;
+    throw new Error("confirm_on");
    }else{
     const {data:r,error}=await sb.auth.signInWithPassword({email,password});
     if(error)throw error;
