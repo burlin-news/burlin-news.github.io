@@ -132,8 +132,7 @@ function renderArticle(id){const p=data.posts.find(x=>String(x.id)===String(id)&
  const key="view_"+p.id;if(!sessionStorage.getItem(key)){p.views=(p.views||0)+1;sessionStorage.setItem(key,"1");sb.rpc("increment_post_views",{post_id:p.id}).then(()=>{},()=>{})}
  $("#app").innerHTML=`<div class="article-layout"><button class="btn secondary small back" onclick="history.length>1?history.back():location.hash='#/'">Назад</button><article class="article">${categoryTag(p.cat)}<h1>${safe(p.title)}</h1><div class="meta">${fmt(p.date)}<span class="views">${p.views||0} просмотров</span></div>${p.img?`<img class="article-cover" src="${safe(p.img)}" alt="">`:""}<p class="lead">${safe(p.sum||"")}</p><div class="article-body">${safe(p.body||"")}</div><div class="share"><span class="share-label">Поделиться:</span><a class="btn small share-wa" id="shWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn small share-tg" id="shTg" target="_blank" rel="noopener">Telegram</a><button class="btn secondary small" id="shareBtn">Копировать ссылку</button></div></article><section class="comments" id="comments"></section></div>`;
  const shareUrl=SITE_URL+"/news/"+p.id+".html",shareText=p.title+" — BURLIN NEWS";
- $("#shWa").href="https://wa.me/?text="+encodeURIComponent(shareText+"
-"+shareUrl);
+ $("#shWa").href="https://wa.me/?text="+encodeURIComponent(shareText+"\n"+shareUrl);
  $("#shTg").href="https://t.me/share/url?url="+encodeURIComponent(shareUrl)+"&text="+encodeURIComponent(shareText);
  $("#shareBtn").onclick=async()=>{const b=$("#shareBtn");try{await navigator.clipboard.writeText(shareUrl);b.textContent="Ссылка скопирована"}catch(e){window.prompt("Скопируйте ссылку:",shareUrl)}};
  renderComments(p.id);
