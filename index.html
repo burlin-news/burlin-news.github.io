@@ -15,6 +15,7 @@
 <meta property="og:site_name" content="BURLIN NEWS">
 <meta property="og:title" content="BURLIN NEWS — Новости Бурлинского района">
 <meta property="og:description" content="Местные новости, события и объявления Бурлинского района Западно-Казахстанской области.">
+<meta property="og:image" content="">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://burlin-news.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237a1230'/%3E%3Ctext x='50' y='68' font-size='56' font-weight='900' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EB%3C/text%3E%3C/svg%3E">
@@ -145,14 +146,29 @@ footer{background:#111315;border-top:4px solid var(--wine);color:#aeb3b8}
 .back-btn:hover{border-color:var(--wine);color:var(--wine)}.back-btn:hover svg{transform:translateX(-3px)}.back-btn:active{background:var(--wine);color:#fff}
 .crumbs{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 220px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden}.crumbs a{flex:none}.crumbs a:hover{color:var(--wine);text-decoration:underline}.crumbs .cur{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:600px){.crumbs{flex-basis:100%}.back-btn{min-height:46px}.navbar{padding-top:10px;gap:8px}}
+
+.skip{position:absolute;left:8px;top:-60px;z-index:50;background:var(--wine);color:#fff;border:0;padding:10px 14px;border-radius:2px}.skip:focus{top:8px}
+#app:focus{outline:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--wine);z-index:60;pointer-events:none}
+.totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;box-shadow:0 6px 20px #0003;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s;z-index:25}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+.menu-panel a.cur{color:var(--wine);background:var(--bg)}
+.article-body{font-size:var(--fs,18px)}
+.fs{margin-left:12px;display:inline-flex;gap:4px;vertical-align:middle}.fs button{border:1px solid var(--line);background:none;color:var(--muted);min-width:36px;height:30px;border-radius:2px;font-weight:700}.fs button:hover{color:var(--ink);border-color:var(--ink)}
+.related{margin-top:34px;padding-top:16px;border-top:2px solid var(--ink)}.related h2{font-size:22px;margin:0 0 6px}
+.related a{display:block;padding:14px 0;border-top:1px solid var(--line)}.related a:first-of-type{border-top:0}.related b{display:block;font:600 19px/1.3 var(--serif);margin:3px 0}.related a:hover b{color:var(--wine)}
+@media(max-width:600px){.chip{padding:14px 0 11px}.share .btn{flex:1 1 auto;min-height:44px}.fs button{height:36px;min-width:42px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsMediaOrganization","name":"BURLIN NEWS","url":"https://burlin-news.github.io/","areaServed":"Бурлинский район, Западно-Казахстанская область","inLanguage":["ru","kk"]}</script>
 </head>
 <body>
+<button class="skip" type="button" onclick="document.getElementById('app').focus()">К содержимому</button>
+<div class="progress" id="prog"></div>
+<button class="totop" id="toTop" type="button" aria-label="Наверх">↑</button>
 <div class="topline"><div class="wrap"><span id="today"></span><span>Бурлинский район, Западно-Казахстанская область</span></div></div>
 <header><div class="wrap head">
 <a class="brand" href="#/">BURLIN <span>NEWS</span><small id="brandSub">Новости Бурлинского района</small></a>
-<div class="head-actions"><button class="icon-btn" id="langBtn" aria-label="Язык / Тіл">ҚАЗ</button><button class="icon-btn" id="userBtn" aria-label="Аккаунт" title="Войти или зарегистрироваться"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg></button><button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">☾</button><button class="icon-btn" id="menuBtn" aria-label="Открыть меню" title="Разделы">☰</button></div>
+<div class="head-actions"><button class="icon-btn" id="langBtn" aria-label="Язык / Тіл">ҚАЗ</button><button class="icon-btn" id="userBtn" aria-label="Аккаунт" title="Войти или зарегистрироваться"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg></button><button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">☾</button><button class="icon-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Открыть меню" title="Разделы">☰</button></div>
 <nav class="menu-panel" id="menu">
 <a href="#/">Главная</a><a href="#/news">Все новости</a><a href="#/cat/Посёлок">Посёлок</a><a href="#/cat/Образование">Образование</a><a href="#/cat/Спорт">Спорт</a><a href="#/cat/Культура">Культура</a><a href="#/cat/Объявления">Объявления</a><a href="#/about">ℹ️ О проекте</a>
 <a href="#/account">👤 Вход / Регистрация</a>
@@ -160,7 +176,7 @@ footer{background:#111315;border-top:4px solid var(--wine);color:#aeb3b8}
 </nav>
 </div></header>
 <div id="navbar"></div>
-<main class="wrap" id="app">
+<main class="wrap" id="app" tabindex="-1">
 <section class="hero"><div class="eyebrow">Главные события района</div><h1 class="hero-title">BURLIN NEWS — новости Бурлинского района</h1><p class="hero-sub">Новости, люди и события Бурлинского района Западно-Казахстанской области: жизнь посёлка, образование, спорт, культура, объявления.</p></section>
 <noscript><div class="notice">Для работы сайта включите JavaScript в браузере.</div></noscript>
 </main>
@@ -168,7 +184,6 @@ footer{background:#111315;border-top:4px solid var(--wine);color:#aeb3b8}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 "use strict";
-const SITE_URL="https://burlin-news.github.io";
 const SUPABASE_URL="https://doqdaizpdonkkceglesi.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_m3PtwNBU4km6cyLw-1OMEg_lPlWq-ZA";
 const ADMIN_EMAIL="abylajbajniazov31@gmail.com";
@@ -176,10 +191,13 @@ const LOGIN_DOMAIN="@burlin-login.com";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const CATEGORIES=["Новости","Посёлок","Образование","Спорт","Культура","Объявления","Люди","История","Молодёжь"];
 const $=s=>document.querySelector(s);
+const store={get:(k,fallback=null)=>{try{const v=localStorage.getItem(k);return v===null?fallback:v}catch(e){return fallback}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},remove:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const sessionStore={get:(k,fallback=null)=>{try{const v=sessionStorage.getItem(k);return v===null?fallback:v}catch(e){return fallback}},set:(k,v)=>{try{sessionStorage.setItem(k,v);return true}catch(e){return false}},remove:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=t=>new Date(t).toLocaleDateString(LC(),{day:"numeric",month:"long",year:"numeric"});
+const toTimestamp=value=>{if(value===null||value===undefined||value==="")return Date.now();if(typeof value==="number"&&Number.isFinite(value))return value;const n=Number(value);if(Number.isFinite(n)&&n>0)return n;const parsed=Date.parse(value);return Number.isFinite(parsed)?parsed:Date.now()};
+const fmt=t=>{const d=new Date(toTimestamp(t));return Number.isNaN(d.getTime())?"":d.toLocaleDateString(LC(),{day:"numeric",month:"long",year:"numeric"})};
 let data={posts:[]},session=null,lastLoad=0;
-const mapPost=r=>({id:r.id,title:r.title,sum:r.summary||"",cat:r.category||"Новости",body:r.body||"",img:r.image_url||null,date:Number(r.published_at)||Date.now(),views:r.views||0,status:r.status});
+const mapPost=r=>({id:r.id,title:r.title,sum:r.summary||"",cat:r.category||"Новости",body:r.body||"",img:r.image_url||null,date:toTimestamp(r.published_at),views:r.views||0,status:r.status});
 async function loadPosts(){
  const {data:rows,error}=await sb.from("posts").select("*").order("published_at",{ascending:false});
  if(error)throw error;
@@ -190,30 +208,35 @@ const isAdmin=()=>!!(session&&session.user&&(session.user.email||"").toLowerCase
 const showError=err=>{$("#app").innerHTML=`<div class="notice">Не удалось загрузить новости: ${safe(err&&err.message||err)}</div>`};
 const categoryTag=c=>`<span class="tag">${safe(CT(c||"Новости"))}</span>`;
 function imageStyle(p){return p.img?`style="background-image:url('${safe(p.img)}')"`:""}
-function card(p){return `<article class="news-card" data-open="${p.id}"><div class="news-image" ${imageStyle(p)}>${p.img?"":safe(p.cat)}</div><div class="news-content">${categoryTag(p.cat)}<h3>${safe(p.title)}</h3><p>${safe(p.sum||"")}</p><div class="meta">${fmt(p.date)}<span class="views">${p.views||0} ${T("views")}</span>${favBtn(p.id)}</div></div></article>`}
-function heroCard(p,cls=""){return `<article class="${cls}" data-open="${p.id}"><div class="cover" ${imageStyle(p)}>${p.img?"":safe(p.cat)}</div><div class="feature-text">${categoryTag(p.cat)}<h${cls==="feature-main"?"2":"3"}>${safe(p.title)}</h${cls==="feature-main"?"2":"3"}><div class="meta">${fmt(p.date)}<span class="views">${p.views||0} ${T("views")}</span></div></div></article>`}
+function card(p){return `<article class="news-card" data-open="${p.id}" role="link" tabindex="0"><div class="news-image" ${imageStyle(p)}>${p.img?"":safe(p.cat)}</div><div class="news-content">${categoryTag(p.cat)}<h3>${safe(p.title)}</h3><p>${safe(p.sum||"")}</p><div class="meta">${fmt(p.date)}<span class="views">${p.views||0} ${T("views")}</span>${favBtn(p.id)}</div></div></article>`}
+function heroCard(p,cls=""){return `<article class="${cls}" data-open="${p.id}" role="link" tabindex="0"><div class="cover" ${imageStyle(p)}>${p.img?"":safe(p.cat)}</div><div class="feature-text">${categoryTag(p.cat)}<h${cls==="feature-main"?"2":"3"}>${safe(p.title)}</h${cls==="feature-main"?"2":"3"}><div class="meta">${fmt(p.date)}<span class="views">${p.views||0} ${T("views")}</span></div></div></article>`}
 function renderList(list=published(),heading="Ещё новости",active="Все",query=""){
  const app=$("#app"),top=list.slice(0,3),rest=list.slice(3),gridItems=top.length?rest:list;
  app.innerHTML=`<h1 class="sr">Новости Бурлинского района</h1>
  <div class="toolbar"><form class="search" id="searchForm"><input id="searchInput" value="${safe(query)}" placeholder="${T("search")}" aria-label="Поиск по новостям"><button class="btn">${T("find")}</button>${query?'<button class="btn secondary" type="button" id="clearSearch">${T("reset")}</button>':""}</form><button class="btn secondary" id="allNews">${T("all")}</button></div>
  <div class="category-row">${["Все",...CATEGORIES].map(c=>`<button class="chip ${c===active?"active":""}" data-cat="${safe(c)}">${c==="Все"?T("allc"):safe(CT(c))}</button>`).join("")}</div>
- ${(!query&&active==="Все"&&list.length>1)?`<aside class="now"><b>${T("now")}</b>${list.slice(0,4).map(p=>`<a href="#/post/${p.id}">${safe(p.title)}</a>`).join("")}</aside>`:""}
  ${top.length?`<section class="feature">${heroCard(top[0],"feature-main")}<div class="feature-side-wrap">${top.slice(1).map(p=>heroCard(p,"feature-side")).join("")}</div></section>`:""}
  ${gridItems.length?`<div class="section-head"><h2>${safe(CT(heading==="Ещё новости"?T("more"):heading==="Все новости"?T("all"):heading))}</h2><p>${list.length} ${T("items")}</p></div><section class="news-grid">${gridItems.map(card).join("")}</section>`:(list.length?"":`<section class="news-grid"><div class="empty"><strong>Новостей не найдено</strong>Попробуйте изменить запрос или выбрать другой раздел.</div></section>`)}`;
  $("#searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("#searchInput").value.trim();const ql=q.toLowerCase();const found=ql?published().filter(p=>(p.title+" "+p.sum+" "+p.body+" "+p.cat).toLowerCase().includes(ql)):published();renderHome(found,ql?`Результаты поиска: «${q}»`:"Ещё новости",ql?"Все":active,q)});
+ {const row=document.querySelector(".category-row"),ac=row&&row.querySelector(".chip.active");if(ac)row.scrollLeft=ac.offsetLeft-row.clientWidth/2+ac.clientWidth/2}
  const cl=$("#clearSearch");if(cl)cl.onclick=()=>{if(location.hash&&location.hash!=="#/")location.hash="#/";else renderHome()};
  $("#allNews").onclick=()=>{if(location.hash==="#/news")renderHome(published(),"Все новости","Все");else location.hash="#/news"};
  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{if(b.dataset.cat==="Все"){if(location.hash&&location.hash!=="#/")location.hash="#/";else renderHome()}else location.hash="#/cat/"+encodeURIComponent(b.dataset.cat)});
 }
 function renderArticle(id){const p=data.posts.find(x=>String(x.id)===String(id)&&x.status==="published");if(!p){$("#app").innerHTML='<div class="empty"><strong>Новость не найдена</strong><a class="btn small" style="display:inline-block;margin-top:12px" href="#/">Вернуться на главную</a></div>';return}
- document.title=p.title+" — BURLIN NEWS";const md=document.querySelector('meta[name="description"]');if(md)md.content=(p.sum||p.body||"").slice(0,160);
- const key="view_"+p.id;if(!sessionStorage.getItem(key)){p.views=(p.views||0)+1;sessionStorage.setItem(key,"1");sb.rpc("increment_post_views",{post_id:p.id}).then(()=>{},()=>{})}
- $("#app").innerHTML=`<div class="article-layout"><article class="article">${categoryTag(p.cat)}<h1>${safe(p.title)}</h1><div class="meta">${fmt(p.date)}<span class="views">${p.views||0} ${T("views")}</span></div>${p.img?`<img class="article-cover" src="${safe(p.img)}" alt="">`:""}<p class="lead">${safe(p.sum||"")}</p><div class="article-body">${cmp(safe(p.body||""))}</div><div class="share"><span class="share-label">Поделиться:</span><a class="btn small share-wa" id="shWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn small share-tg" id="shTg" target="_blank" rel="noopener">Telegram</a><button class="btn secondary small" id="shareBtn">Копировать ссылку</button><button class="btn secondary small fav ${isFav(p.id)?"on":""}" data-fav="${p.id}" data-txt="1">${isFav(p.id)?T("saved1"):T("save")}</button></div></article><section class="comments" id="comments"></section></div>`;
- const shareUrl=SITE_URL+"/news/"+p.id+".html",shareText=p.title+" — BURLIN NEWS";
+ document.title=p.title+" — BURLIN NEWS";const md=document.querySelector('meta[name="description"]');if(md)md.content=(p.sum||p.body||p.title||"").replace(/\s+/g," ").slice(0,160);
+ const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=p.title+" — BURLIN NEWS";
+ const ogDesc=document.querySelector('meta[property="og:description"]');if(ogDesc)ogDesc.content=md?md.content:p.title;
+ const ogImage=document.querySelector('meta[property="og:image"]');if(ogImage){if(p.img)ogImage.content=p.img;else ogImage.removeAttribute("content")}
+ const key="view_"+p.id;if(!sessionStore.get(key)){p.views=(p.views||0)+1;sessionStore.set(key,"1");sb.rpc("increment_post_views",{post_id:p.id}).then(()=>{},()=>{})}
+ $("#app").innerHTML=`<div class="article-layout"><article class="article">${categoryTag(p.cat)}<h1>${safe(p.title)}</h1><div class="meta">${fmt(p.date)}<span class="views">${p.views||0} ${T("views")}</span><span class="views">${Math.max(1,Math.round(String(p.body||"").split(/\s+/).length/180))} ${LANG==="kk"?"мин оқу":"мин чтения"}</span><span class="fs"><button type="button" data-fs="-1" aria-label="Уменьшить шрифт">А−</button><button type="button" data-fs="1" aria-label="Увеличить шрифт">А+</button></span></div>${p.img?`<img class="article-cover" src="${safe(p.img)}" alt="">`:""}<p class="lead">${safe(p.sum||"")}</p><div class="article-body">${cmp(safe(p.body||""))}</div><div class="share"><span class="share-label">Поделиться:</span><a class="btn small share-wa" id="shWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn small share-tg" id="shTg" target="_blank" rel="noopener">Telegram</a><button class="btn secondary small" id="shareBtn">Копировать ссылку</button><button class="btn secondary small fav ${isFav(p.id)?"on":""}" data-fav="${p.id}" data-txt="1">${isFav(p.id)?T("saved1"):T("save")}</button></div></article><section class="comments" id="comments"></section></div>`;
+ const shareUrl=location.origin+location.pathname+location.search+"#/post/"+encodeURIComponent(p.id),shareText=p.title+" — BURLIN NEWS";
  $("#shWa").href="https://wa.me/?text="+encodeURIComponent(shareText+"\n"+shareUrl);
  $("#shTg").href="https://t.me/share/url?url="+encodeURIComponent(shareUrl)+"&text="+encodeURIComponent(shareText);
  $("#shareBtn").onclick=async()=>{const b=$("#shareBtn");try{await navigator.clipboard.writeText(shareUrl);b.textContent="Ссылка скопирована"}catch(e){window.prompt("Скопируйте ссылку:",shareUrl)}};
  renderComments(p.id);
+ const rel=[...published().filter(x=>x.id!==p.id&&x.cat===p.cat),...published().filter(x=>x.id!==p.id&&x.cat!==p.cat)].slice(0,3);
+ if(rel.length)$("#comments").insertAdjacentHTML("beforebegin",`<section class="related"><h2>${LANG==="kk"?"Мыналарды да оқыңыз":"Читайте также"}</h2>${rel.map(x=>`<a href="#/post/${x.id}">${categoryTag(x.cat)}<b>${safe(x.title)}</b><span class="meta">${fmt(x.date)}</span></a>`).join("")}</section>`);
 }
 function renderLogin(){ $("#app").innerHTML=`<section class="panel" style="max-width:440px;margin:38px auto"><div class="eyebrow">Только для владельца сайта</div><h1 style="margin:5px 0 16px">Вход в админ-панель</h1><form id="loginForm" class="form"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email администратора"><label>Пароль</label><input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"><button class="btn">Войти</button><p id="loginError" style="color:#c83232;margin:0"></p></form><div class="notice">Админ-панель предназначена для одного администратора. Не передавайте пароль другим людям.</div></section>`;
  $("#loginForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#loginError").textContent="";
@@ -264,7 +287,7 @@ function renderAccount(mode="in"){
     const {data:r,error}=await sb.auth.signInWithPassword({email,password});
     if(error)throw error;
     session=r.session;updateUserBtn();
-    const back=sessionStorage.getItem("burlin_back");sessionStorage.removeItem("burlin_back");
+    const back=sessionStore.get("burlin_back");sessionStore.remove("burlin_back");
     goReplace(back||"#/");
    }
   }catch(ex){err.textContent=authErr(ex.message)}
@@ -277,7 +300,7 @@ async function renderComments(postId){
   ?`<form class="form comment-form" id="cForm"><label>Ваш комментарий (${safe(userName())})</label><textarea name="body" required maxlength="1000" placeholder="Напишите комментарий..."></textarea><div class="cf-foot"><button class="btn">Отправить</button><span class="meta" id="cCount">0 / 1000</span></div><p class="msg-err" id="cErr"></p></form>`
   :`<div class="panel" style="margin:18px 0 0;padding:16px">Чтобы написать комментарий, <a href="#/account" id="cLogin" style="color:var(--green);font-weight:700">войдите или зарегистрируйтесь</a>.</div>`;
  box.innerHTML=`<h2 id="cTitle">Комментарии</h2><div id="cList"><p class="meta">Загрузка...</p></div>${form}`;
- const lg=$("#cLogin");if(lg)lg.onclick=()=>sessionStorage.setItem("burlin_back",location.hash);
+ const lg=$("#cLogin");if(lg)lg.onclick=()=>sessionStore.set("burlin_back",location.hash);
  const cf=$("#cForm");
  if(cf){const ta=cf.elements.body;
   ta.oninput=()=>{$("#cCount").textContent=ta.value.length+" / 1000"};
@@ -345,14 +368,14 @@ function editPost(id){const p=data.posts.find(x=>String(x.id)===String(id));if(!
    await loadPosts();renderAdmin();
   }catch(err){alert("Ошибка: "+(err.message||err));btn.disabled=false}};
 }
-let LANG=localStorage.getItem("burlin_lang")||"ru";
-const I={ru:{home:"Главная",all:"Все новости",saved:"Избранное",archive:"Архив",about:"О проекте",acc:"Вход / Регистрация",adm:"Админ-панель",search:"Найти новость...",find:"Поиск",reset:"Сброс",now:"Сейчас в районе",more:"Ещё новости",items:"материалов",views:"просмотров",allc:"Все",sub:"Новости Бурлинского района",tag:"Новости рядом. События, которые важны.",nosaved:"Пока ничего не сохранено. Нажмите на закладку у новости.",noarch:"Архив пока пуст",byyear:"Архив по годам",save:"В избранное",saved1:"В избранном"},
-kk:{home:"Басты бет",all:"Барлық жаңалықтар",saved:"Таңдаулылар",archive:"Мұрағат",about:"Жоба туралы",acc:"Кіру / Тіркелу",adm:"Әкімші панелі",search:"Жаңалық іздеу...",find:"Іздеу",reset:"Тазалау",now:"Қазір ауданда",more:"Тағы жаңалықтар",items:"материал",views:"қаралым",allc:"Барлығы",sub:"Бурли ауданының жаңалықтары",tag:"Жаңалықтар жақын. Маңызды оқиғалар.",nosaved:"Әзірге ештеңе сақталмаған. Жаңалықтағы бетбелгіні басыңыз.",noarch:"Мұрағат әзірге бос",byyear:"Жылдар бойынша мұрағат",save:"Таңдаулыға",saved1:"Таңдаулыда"}};
+let LANG=store.get("burlin_lang","ru");
+const I={ru:{home:"Главная",all:"Все новости",saved:"Избранное",archive:"Архив",about:"О проекте",acc:"Вход / Регистрация",adm:"Админ-панель",search:"Найти новость...",find:"Поиск",reset:"Сброс",more:"Ещё новости",items:"материалов",views:"просмотров",allc:"Все",sub:"Новости Бурлинского района",tag:"Новости рядом. События, которые важны.",nosaved:"Пока ничего не сохранено. Нажмите на закладку у новости.",noarch:"Архив пока пуст",byyear:"Архив по годам",save:"В избранное",saved1:"В избранном"},
+kk:{home:"Басты бет",all:"Барлық жаңалықтар",saved:"Таңдаулылар",archive:"Мұрағат",about:"Жоба туралы",acc:"Кіру / Тіркелу",adm:"Әкімші панелі",search:"Жаңалық іздеу...",find:"Іздеу",reset:"Тазалау",more:"Тағы жаңалықтар",items:"материал",views:"қаралым",allc:"Барлығы",sub:"Бурли ауданының жаңалықтары",tag:"Жаңалықтар жақын. Маңызды оқиғалар.",nosaved:"Әзірге ештеңе сақталмаған. Жаңалықтағы бетбелгіні басыңыз.",noarch:"Мұрағат әзірге бос",byyear:"Жылдар бойынша мұрағат",save:"Таңдаулыға",saved1:"Таңдаулыда"}};
 const CK={"Новости":"Жаңалықтар","Посёлок":"Кент","Образование":"Білім","Спорт":"Спорт","Культура":"Мәдениет","Объявления":"Хабарландырулар","Люди":"Адамдар","История":"Тарих","Молодёжь":"Жастар"};
 const T=k=>(I[LANG]||I.ru)[k]||I.ru[k]||k,CT=c=>LANG==="kk"&&CK[c]?CK[c]:c,LC=()=>LANG==="kk"?"kk-KZ":"ru-RU";
-const favGet=()=>{try{return JSON.parse(localStorage.getItem("burlin_fav")||"[]")}catch(e){return[]}};
+const favGet=()=>{try{return JSON.parse(store.get("burlin_fav","[]"))}catch(e){return[]}};
 const isFav=id=>favGet().includes(String(id));
-function favToggle(id){id=String(id);let a=favGet();a=a.includes(id)?a.filter(x=>x!==id):[...a,id];try{localStorage.setItem("burlin_fav",JSON.stringify(a))}catch(e){}}
+function favToggle(id){id=String(id);let a=favGet();a=a.includes(id)?a.filter(x=>x!==id):[...a,id];store.set("burlin_fav",JSON.stringify(a))}
 const favBtn=id=>`<button class="fav ${isFav(id)?"on":""}" data-fav="${id}" aria-label="${T("save")}" title="${T("save")}"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>`;
 function applyLang(){document.documentElement.lang=LANG==="kk"?"kk":"ru";$("#langBtn").textContent=LANG==="kk"?"РУС":"ҚАЗ";$("#brandSub").textContent=T("sub");$("#ftag").textContent=T("tag");
  $("#menu").innerHTML=`<a href="#/">${T("home")}</a><a href="#/news">${T("all")}</a>`+CATEGORIES.slice(1,6).map(c=>`<a href="#/cat/${encodeURIComponent(c)}">${safe(CT(c))}</a>`).join("")+Object.keys(SECS).map(k=>`<a href="#/${k}">${safe(ST(k,"t"))}</a>`).join("")+`<a href="#/map">${LANG==="kk"?"Аудан картасы":"Карта района"}</a><a href="#/numbers">${LANG==="kk"?"Сандармен Бурли":"Бурлин в цифрах"}</a><a href="#/saved">${T("saved")}</a><a href="#/archive">${T("archive")}</a><a href="#/about">${T("about")}</a><a href="#/account">${T("acc")}</a><a class="admin-link" href="#/admin">${T("adm")}</a>`}
@@ -399,13 +422,15 @@ const M=k=>(MT[LANG]||MT.ru)[k]||MT.ru[k];
 function magazine(list){
  const bg=p=>p.img?`style="background-image:url('${safe(p.img)}')"`:"";
  const wk=Date.now()-7*864e5,week=list.filter(p=>p.date>=wk),pool=week.length>1?week:list;
- const lead=list[0],now=list.slice(1,4),rest=list.slice(4,13);
- const mc=(p,i)=>`<article class="mc ${i%5===0?"b":"s"} rv" data-open="${p.id}"><div class="im"><i ${bg(p)}>${p.img?"":safe(CT(p.cat))}</i></div><div class="tx">${categoryTag(p.cat)}<h3>${safe(p.title)}</h3><p>${safe(p.sum||"")}</p><div class="meta">${fmt(p.date)}${favBtn(p.id)}</div></div></article>`;
- const top=[...pool].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);
+ const lead=list[0];
+ const mc=(p,i)=>`<article class="mc ${i%5===0?"b":"s"} rv" data-open="${p.id}" role="link" tabindex="0"><div class="im"><i ${bg(p)}>${p.img?"":safe(CT(p.cat))}</i></div><div class="tx">${categoryTag(p.cat)}<h3>${safe(p.title)}</h3><p>${safe(p.sum||"")}</p><div class="meta">${fmt(p.date)}${favBtn(p.id)}</div></div></article>`;
+ const top=[...pool].filter(p=>p.id!==lead.id).sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);
+ const topIds=new Set([lead.id,...top.map(p=>p.id)]);
+ const ph=pool.find(p=>p.img&&!topIds.has(p.id))||list.find(p=>p.img&&!topIds.has(p.id))||pool.find(p=>p.img)||list.find(p=>p.img);
+ const rest=list.filter(p=>!topIds.has(p.id)&&(!ph||p.id!==ph.id)).slice(0,12);
  const sec=(c,t,r)=>{const p=list.find(x=>x.cat===c);return `<div class="sc rv"><h2 class="sh">${t}</h2>${p?`<a href="#/post/${p.id}" class="sci"><div class="im"><i ${bg(p)}></i></div><h4>${safe(p.title)}</h4><div class="meta">${fmt(p.date)}</div></a>`:`<p class="ph">${M("fill")}</p>`}<a class="more" href="#/${r}">${t} →</a></div>`};
- const ph=pool.find(p=>p.img)||list.find(p=>p.img);
  const since=Math.min(...list.map(p=>new Date(p.date).getFullYear())),tv=list.reduce((n,p)=>n+(p.views||0),0),nc=new Set(list.map(p=>p.cat)).size;
- const head=`<section class="mh" data-open="${lead.id}"><i class="mh-bg" ${bg(lead)}></i><div class="mh-tx"><span class="kick">${M("lead")} · ${safe(CT(lead.cat))}</span><h2>${safe(lead.title)}</h2><p>${safe(lead.sum||"")}</p><div class="meta">${fmt(lead.date)}</div></div></section>`+(now.length?`<section class="nw rv"><h2 class="sh"><u class="dot"></u>${T("now")}</h2><div class="nwg">${now.map(p=>`<a href="#/post/${p.id}" class="ni"><i ${bg(p)}></i><div><span class="meta">${safe(CT(p.cat))} · ${fmt(p.date)}</span><b>${safe(p.title)}</b></div></a>`).join("")}</div></section>`:"");
+ const head=`<section class="mh" data-open="${lead.id}" role="link" tabindex="0"><i class="mh-bg" ${bg(lead)}></i><div class="mh-tx"><span class="kick">${M("lead")} · ${safe(CT(lead.cat))}</span><h2>${safe(lead.title)}</h2><p>${safe(lead.sum||"")}</p><div class="meta">${fmt(lead.date)}</div></div></section>`;
  const body=`<section class="rv"><h2 class="sh">${M("week")}</h2><div class="wk">${top.map((p,i)=>`<a href="#/post/${p.id}" class="wc"><div class="im"><i ${bg(p)}></i></div><span class="n">${i+1}</span><b>${safe(p.title)}</b><span class="meta">${safe(CT(p.cat))} · ${fmt(p.date)}</span></a>`).join("")}</div></section>`
  +(rest.length?`<div class="mos" style="margin-top:46px">${rest.map(mc).join("")}</div>`:"")
  +`<div class="trio" style="margin-top:46px">${sec("Люди",M("people"),"people")}${sec("История",M("hist"),"then")}${sec("Молодёжь",M("youth"),"youth")}</div>`
@@ -437,7 +462,8 @@ async function render(){
  }
  $("#today").textContent=new Date().toLocaleDateString(LC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  $("#year").textContent=new Date().getFullYear();
- $("#menu").classList.remove("open");
+ $("#menu").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");
+ document.querySelectorAll("#menu a").forEach(a=>{let h=a.getAttribute("href").slice(1);try{h=decodeURIComponent(h)}catch(e){}a.classList.toggle("cur",h===hash)});
  currentPostId=null;
  navSync();drawNav(hash);
  if(hash==="/"||hash==="/news")renderHome(published(),hash==="/news"?"Все новости":"Ещё новости","Все");
@@ -480,13 +506,29 @@ async function render(){
  else $("#app").innerHTML=`<div class="empty"><strong>Страница не найдена</strong>Такого раздела на BURLIN NEWS нет.<br><a class="btn small" style="display:inline-block;margin-top:14px" href="#/">На главную</a></div>`;
 }
 document.addEventListener("click",e=>{const fv=e.target.closest("[data-fav]");if(fv){e.stopPropagation();favToggle(fv.dataset.fav);fv.classList.toggle("on",isFav(fv.dataset.fav));if(fv.dataset.txt)fv.textContent=isFav(fv.dataset.fav)?T("saved1"):T("save");return}const item=e.target.closest("[data-open]");if(item)location.hash="#/post/"+item.dataset.open});
-$("#menuBtn").onclick=()=>$("#menu").classList.toggle("open");
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const item=e.target.closest("[data-open][role=\"link\"]");if(!item)return;e.preventDefault();location.hash="#/post/"+item.dataset.open});
+$("#menuBtn").onclick=()=>{const o=$("#menu").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",o)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#menu").classList.contains("open")){$("#menu").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");$("#menuBtn").focus()}});
 $("#userBtn").onclick=()=>{location.hash="#/account"};
 document.addEventListener("click",e=>{if(!e.target.closest("#menu")&&!e.target.closest("#menuBtn"))$("#menu").classList.remove("open")});
-$("#themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("burlin_dark",document.body.classList.contains("dark")?"1":"0")};
-if(localStorage.getItem("burlin_dark")==="1")document.body.classList.add("dark");
-addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
-applyLang();$("#langBtn").onclick=()=>{LANG=LANG==="ru"?"kk":"ru";try{localStorage.setItem("burlin_lang",LANG)}catch(e){}applyLang();render()};
+$("#themeBtn").onclick=()=>{document.body.classList.toggle("dark");store.set("burlin_dark",document.body.classList.contains("dark")?"1":"0")};
+{const d=store.get("burlin_dark");if(d==="1"||(d===null&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("dark")}
+history.scrollRestoration="manual";
+const scrollMem={};let restoreNext=false;
+const hk=u=>{try{return new URL(u).hash||"#/"}catch(e){return"#/"}};
+const jump=y=>window.scrollTo({top:y,left:0,behavior:"instant"});
+addEventListener("popstate",e=>{restoreNext=!!(e.state&&typeof e.state.n==="number")});
+addEventListener("hashchange",async e=>{scrollMem[hk(e.oldURL)]=window.scrollY;const back=restoreNext;restoreNext=false;if(!back)jump(0);await render();if(back)jump(scrollMem[hk(e.newURL)]||0);onScroll()});
+const prog=$("#prog"),toTop=$("#toTop");let tick=false;
+function onScroll(){tick=false;const y=window.scrollY,art=document.querySelector(".article");
+ toTop.classList.toggle("show",y>700);
+ if(art){const h=art.offsetTop+art.offsetHeight-window.innerHeight;prog.style.width=Math.min(100,Math.max(0,y/Math.max(h,1)*100))+"%"}else prog.style.width="0"}
+addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
+toTop.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+const FS=[15,16,18,20,22,24];let fsI=(v=>Number.isNaN(v)?2:Math.min(5,Math.max(0,v)))(parseInt(store.get("burlin_fs","2"),10));
+const applyFs=()=>document.documentElement.style.setProperty("--fs",FS[fsI]+"px");applyFs();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(!b)return;fsI=Math.min(5,Math.max(0,fsI+ +b.dataset.fs));store.set("burlin_fs",fsI);applyFs()});
+applyLang();$("#langBtn").onclick=()=>{LANG=LANG==="ru"?"kk":"ru";store.set("burlin_lang",LANG);applyLang();render()};
 (async()=>{
  $("#app").innerHTML='<div class="empty"><strong>Загрузка новостей...</strong></div>';
  try{const {data:{session:s}}=await sb.auth.getSession();session=s}catch(e){}
